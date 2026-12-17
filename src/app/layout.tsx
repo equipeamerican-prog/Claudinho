@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   title: "Ecomm-Ranch – Controle de gastos",
   description:
     "Controle de gastos do rancho dividido entre três sócios: despesas fixas e extraordinárias, cota de cada um e acertos.",
+  applicationName: "EcomRanch",
+  // Nome e aparência quando o app é adicionado à tela de início do iPhone.
+  appleWebApp: { capable: true, title: "EcomRanch", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#2e1d12" };
