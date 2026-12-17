@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Paleta Ecomm-Ranch: creme e marrom */
+:root {
+  --radius: 1.25rem;
+  --background: #f6eedc;
+  --foreground: #2e1d12;
+  --card: #fff8ec;
+  --card-foreground: #2e1d12;
+  --popover: #fff8ec;
+  --popover-foreground: #2e1d12;
+  --primary: #96521c;
+  --primary-foreground: #fff8ec;
+  --secondary: #eadbbf;
+  --secondary-foreground: #2e1d12;
+  --muted: #eadbbf;
+  --muted-foreground: #6e5843;
+  --accent: #f1d9bc;
+  --accent-foreground: #96521c;
+  --destructive: #a3301c;
+  --border: #e7d5b3;
+  --input: #d9c7a8;
+  --ring: #96521c;
+  /* extras do app */
+  --ranch-gold: #e3a15f;
+  --ranch-line-dark: #5a4231;
+  --ranch-pale: #d9c7a8;
+  --ranch-ok: #2f6b3a;
+  --ranch-page: #e9dcc2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--ranch-gold);
+  --color-line-dark: var(--ranch-line-dark);
+  --color-pale: var(--ranch-pale);
+  --color-ok: var(--ranch-ok);
+  --color-page: var(--ranch-page);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --font-sans: var(--font-inter);
+  --font-slab: var(--font-roboto-slab);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-page text-foreground font-sans;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .campo {
+    @apply h-[50px] rounded-2xl border-pale bg-card px-3.5 text-base font-medium shadow-none;
+  }
+}
