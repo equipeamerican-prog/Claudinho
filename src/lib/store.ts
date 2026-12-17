@@ -44,8 +44,19 @@ function set(parcial: Partial<Estado>) {
   ouvintes.forEach((l) => l());
 }
 
-const ehSenhaInvalida = (e: { message?: string; code?: string } | null) =>
-  !!e && (e.code === "28P01" || /senha_invalida/.test(e.message ?? ""));
+/** Respostas das funções do banco quando a senha não confere. */
+type Falha = "senha_invalida" | "bloqueado";
+const ehFalha = (v: unknown): v is Falha => v === "senha_invalida" || v === "bloqueado";
+const MSG_BLOQUEADO = "Muitas tentativas de senha. Aguarde 15 minutos e tente de novo.";
+
+function tratarFalha(f: Falha) {
+  if (f === "bloqueado") {
+    toast(MSG_BLOQUEADO);
+    set({ status: "offline" });
+  } else {
+    sair("A senha do rancho mudou. Entre de novo.");
+  }
+}
 
 function normaliza(raw: Dados): Dados {
   const n = (v: unknown) => Number(v) || 0;
@@ -67,10 +78,11 @@ export async function recarregar() {
   if (!senha) return;
   const { data, error } = await supabase.rpc("ranch_dados", { p_senha: senha });
   if (error) {
-    if (ehSenhaInvalida(error)) return sair("A senha do rancho mudou. Entre de novo.");
     set({ status: "offline" });
     return;
   }
+  const erro = (data as { erro?: unknown } | null)?.erro;
+  if (ehFalha(erro)) return tratarFalha(erro);
   set({ status: "ok", dados: normaliza(data as Dados) });
 }
 
@@ -106,8 +118,10 @@ export function useDados() {
 }
 
 export async function entrar(s: string): Promise<string | null> {
-  const { error } = await supabase.rpc("ranch_verificar", { p_senha: s });
-  if (error) return ehSenhaInvalida(error) ? "Senha incorreta." : "Sem conexão com o banco. Tente de novo.";
+  const { data, error } = await supabase.rpc("ranch_verificar", { p_senha: s });
+  if (error) return "Sem conexão com o banco. Tente de novo.";
+  if (data === "bloqueado") return MSG_BLOQUEADO;
+  if (data !== "ok") return "Senha incorreta.";
   senha = s;
   localStorage.setItem(SENHA_KEY, s);
   set({ status: "carregando" });
@@ -123,9 +137,17 @@ export function sair(msg?: string) {
 }
 
 export async function trocarSenha(nova: string): Promise<boolean> {
-  const { error } = await supabase.rpc("ranch_trocar_senha", { p_senha: senha, p_nova: nova });
+  const { data, error } = await supabase.rpc("ranch_trocar_senha", { p_senha: senha, p_nova: nova });
   if (error) {
-    toast(/senha_curta/.test(error.message) ? "A senha precisa ter pelo menos 6 caracteres." : "Não foi possível trocar a senha.");
+    toast("Não foi possível trocar a senha.");
+    return false;
+  }
+  if (ehFalha(data)) {
+    tratarFalha(data);
+    return false;
+  }
+  if (data !== "ok") {
+    toast("A senha precisa ter pelo menos 8 caracteres.");
     return false;
   }
   senha = nova;
@@ -134,9 +156,9 @@ export async function trocarSenha(nova: string): Promise<boolean> {
 }
 
 async function mutar(op: string, p: Record<string, unknown>): Promise<boolean> {
-  const { error } = await supabase.rpc("ranch_mutar", { p_senha: senha, p_op: op, p });
-  if (error) {
-    if (ehSenhaInvalida(error)) sair("A senha do rancho mudou. Entre de novo.");
+  const { data, error } = await supabase.rpc("ranch_mutar", { p_senha: senha, p_op: op, p });
+  if (error || data !== "ok") {
+    if (ehFalha(data)) tratarFalha(data);
     else toast("Não foi possível salvar. Verifique a conexão e tente de novo.");
     return false;
   }

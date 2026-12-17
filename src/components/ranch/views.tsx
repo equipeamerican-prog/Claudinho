@@ -462,7 +462,7 @@ function AcessoCard() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (nova.trim().length < 6) return toast("A senha precisa ter pelo menos 6 caracteres.");
+    if (nova.trim().length < 8) return toast("A senha precisa ter pelo menos 8 caracteres.");
     setSalvando(true);
     const ok = await trocarSenha(nova.trim());
     setSalvando(false);
