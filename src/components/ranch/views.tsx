@@ -403,7 +403,7 @@ export function AjustesView({ dados }: { dados: Dados }) {
       <Card className="gap-0 rounded-[20px] p-4 shadow-none">
         <h2 className={titulo2}>Despesas fixas recorrentes</h2>
         <p className="mt-1 mb-3 text-[13px] text-muted-foreground">
-          As contas padrão (água, energia, IPTU, condomínio, aluguel, faxina, marina, internet e piscineiro) já
+          As contas padrão (energia, condomínio, aluguel, faxina, marina, internet e piscineiro) já
           aparecem no início como contas do mês. Cadastre aqui outras despesas de valor fixo (ex.: caseiro) para
           lançar todas de uma vez.
         </p>

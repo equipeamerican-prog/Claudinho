@@ -2,9 +2,7 @@ export const SOCIOS = ["Matheus", "Samuel", "Juninho"] as const;
 export type Socio = (typeof SOCIOS)[number];
 
 export const PADRAO = [
-  "Água",
   "Energia",
-  "IPTU",
   "Condomínio",
   "Aluguel",
   "Faxina",
