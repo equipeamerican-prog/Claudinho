@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, House, List, Plus, SlidersHorizontal, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, House, List, Plus, SlidersHorizontal, Users, Warehouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useEstado } from "@/lib/store";
@@ -10,9 +10,10 @@ import { calc, hoje, mesDe, nomeMes, somaMes, type ContaPadrao, type Despesa, ty
 import { ExpenseSheet, type ExpenseSheetState } from "./expense-sheet";
 import { PaymentSheet } from "./payment-sheet";
 import { Carregando, LoginScreen } from "./login";
+import { PatrimonioView } from "./patrimonio";
 import { AjustesView, DespesasView, InicioView, SociosView } from "./views";
 
-type Aba = "inicio" | "despesas" | "socios" | "ajustes";
+type Aba = "inicio" | "despesas" | "socios" | "patrimonio" | "ajustes";
 
 const TITULOS: Record<Aba, React.ReactNode> = {
   inicio: (
@@ -24,6 +25,13 @@ const TITULOS: Record<Aba, React.ReactNode> = {
   ),
   despesas: "Despesas",
   socios: "Sócios",
+  patrimonio: (
+    <>
+      Patrimônio
+      <br />
+      do rancho
+    </>
+  ),
   ajustes: "Ajustes",
 };
 
@@ -64,6 +72,9 @@ function Painel({ offline }: { offline: boolean }) {
         />
       </header>
 
+      {aba === "patrimonio" ? (
+        <div className="mb-4" />
+      ) : (
       <div className="mt-2.5 mb-4 flex items-center gap-1.5">
         <Button
           size="icon"
@@ -85,6 +96,7 @@ function Painel({ offline }: { offline: boolean }) {
           <ChevronRight className="size-5" />
         </Button>
       </div>
+      )}
 
       {offline && (
         <div role="status" className="mb-3 rounded-2xl border border-dashed border-pale bg-card px-3 py-2.5 text-[13px] text-muted-foreground">
@@ -98,23 +110,25 @@ function Painel({ offline }: { offline: boolean }) {
         )}
         {aba === "despesas" && <DespesasView c={c} onEditar={editar} />}
         {aba === "socios" && <SociosView c={c} mes={mes} onEditarPag={setPagEdit} />}
+        {aba === "patrimonio" && <PatrimonioView bens={dados.patrimonio} />}
         {aba === "ajustes" && <AjustesView key={dados.orcamento} dados={dados} />}
       </main>
 
       <nav
         aria-label="Menu"
-        className="fixed bottom-3.5 left-1/2 z-40 flex h-[72px] w-[min(452px,calc(100%-24px))] -translate-x-1/2 items-center justify-around rounded-[26px] border bg-card shadow-[0_8px_24px_rgba(46,29,18,.14)]"
+        className="fixed bottom-3.5 left-1/2 z-40 flex h-[72px] w-[min(452px,calc(100%-24px))] -translate-x-1/2 items-center justify-around gap-0.5 rounded-[26px] px-1.5 border bg-card shadow-[0_8px_24px_rgba(46,29,18,.14)]"
       >
         <NavBtn ativo={aba === "inicio"} onClick={() => irPara("inicio")} icon={House} label="Início" />
         <NavBtn ativo={aba === "despesas"} onClick={() => irPara("despesas")} icon={List} label="Despesas" />
         <button
           aria-label="Nova despesa"
           onClick={() => nova()}
-          className="grid size-[52px] place-items-center rounded-full bg-foreground text-background transition-transform hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="grid size-[52px] shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <Plus className="size-[22px]" strokeWidth={2.4} />
         </button>
         <NavBtn ativo={aba === "socios"} onClick={() => irPara("socios")} icon={Users} label="Sócios" />
+        <NavBtn ativo={aba === "patrimonio"} onClick={() => irPara("patrimonio")} icon={Warehouse} label="Patrimônio" />
         <NavBtn ativo={aba === "ajustes"} onClick={() => irPara("ajustes")} icon={SlidersHorizontal} label="Ajustes" />
       </nav>
 
@@ -148,7 +162,7 @@ function NavBtn({
       onClick={onClick}
       aria-current={ativo ? "page" : undefined}
       className={cn(
-        "flex h-14 w-16 flex-col items-center justify-center gap-[3px] rounded-[18px] text-[11px] font-semibold text-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "flex h-14 max-w-16 flex-1 flex-col items-center justify-center gap-[3px] rounded-[18px] text-[10.5px] font-semibold tracking-tight text-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         ativo && "bg-accent text-primary"
       )}
     >

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import type { Despesa, Fixa, Pagamento } from "./ranch";
+import type { Bem, Despesa, Fixa, Pagamento } from "./ranch";
 
 /**
  * Dados compartilhados no Supabase.
@@ -14,6 +14,7 @@ export interface Dados {
   despesas: Despesa[];
   pagamentos: Pagamento[];
   fixas: Fixa[];
+  patrimonio: Bem[];
   orcamento: number;
 }
 
@@ -25,7 +26,7 @@ interface Estado {
 }
 
 const SENHA_KEY = "ecomm-ranch:senha";
-const VAZIO: Dados = { despesas: [], pagamentos: [], fixas: [], orcamento: 7000 };
+const VAZIO: Dados = { despesas: [], pagamentos: [], fixas: [], patrimonio: [], orcamento: 7000 };
 const INICIAL: Estado = { status: "iniciando", dados: VAZIO };
 
 const supabase = createClient(
@@ -70,6 +71,7 @@ function normaliza(raw: Dados): Dados {
     })),
     pagamentos: (raw.pagamentos ?? []).map((p) => ({ ...p, valor: n(p.valor) })),
     fixas: (raw.fixas ?? []).map((f) => ({ ...f, valor: n(f.valor) })),
+    patrimonio: (raw.patrimonio ?? []).map((b) => ({ ...b, valor: n(b.valor), data: b.data ?? null, obs: b.obs ?? null })),
     orcamento: n(raw.orcamento) || 7000,
   };
 }
@@ -177,4 +179,7 @@ export const db = {
   addFixa: (f: Omit<Fixa, "id" | "criadoEm">) => mutar("add_fixa", { ...f }),
   excluirFixa: (id: string) => mutar("excluir_fixa", { id }),
   setOrcamento: (v: number) => mutar("set_orcamento", { valor: v }),
+  salvarBem: (b: Omit<Bem, "id" | "criadoEm"> & { id?: string | null }) =>
+    mutar("salvar_bem", { ...b, id: b.id ?? null }),
+  excluirBem: (id: string) => mutar("excluir_bem", { id }),
 };

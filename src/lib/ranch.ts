@@ -47,6 +47,28 @@ export interface Fixa {
   criadoEm: string;
 }
 
+export const CATEGORIAS = [
+  "Imóvel",
+  "Veículo",
+  "Embarcação",
+  "Equipamento",
+  "Móveis",
+  "Animais",
+  "Outros",
+] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+
+/** Um bem do patrimônio do rancho, dividido igualmente entre os três sócios. */
+export interface Bem {
+  id: string;
+  nome: string;
+  categoria: Categoria;
+  valor: number;
+  data: string | null; // AAAA-MM-DD de aquisição
+  obs: string | null;
+  criadoEm: string;
+}
+
 export interface Acerto {
   de: Socio;
   para: Socio;
