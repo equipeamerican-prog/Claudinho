@@ -30,6 +30,7 @@ import {
   type Socio,
   type Tipo,
 } from "@/lib/ranch";
+import { ComprovantesCard } from "./comprovantes";
 import { Campo } from "./expense-sheet";
 import { ExpenseItem, Vazio } from "./expense-item";
 import { ICONES } from "./icons";
@@ -179,6 +180,8 @@ export function InicioView({
           <Vazio>Nenhuma despesa em {nomeMes(mes)} ainda.</Vazio>
         )}
       </div>
+
+      <ComprovantesCard comprovantes={dados.comprovantes} despesas={dados.despesas} mes={mes} />
     </>
   );
 }

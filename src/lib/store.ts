@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import type { Bem, Despesa, Fixa, Pagamento } from "./ranch";
+import type { Bem, Comprovante, Despesa, Fixa, Pagamento } from "./ranch";
 
 /**
  * Dados compartilhados no Supabase.
@@ -15,6 +15,7 @@ export interface Dados {
   pagamentos: Pagamento[];
   fixas: Fixa[];
   patrimonio: Bem[];
+  comprovantes: Comprovante[];
   orcamento: number;
 }
 
@@ -26,7 +27,7 @@ interface Estado {
 }
 
 const SENHA_KEY = "ecomm-ranch:senha";
-const VAZIO: Dados = { despesas: [], pagamentos: [], fixas: [], patrimonio: [], orcamento: 7000 };
+const VAZIO: Dados = { despesas: [], pagamentos: [], fixas: [], patrimonio: [], comprovantes: [], orcamento: 7000 };
 const INICIAL: Estado = { status: "iniciando", dados: VAZIO };
 
 const supabase = createClient(
@@ -72,6 +73,7 @@ function normaliza(raw: Dados): Dados {
     pagamentos: (raw.pagamentos ?? []).map((p) => ({ ...p, valor: n(p.valor) })),
     fixas: (raw.fixas ?? []).map((f) => ({ ...f, valor: n(f.valor) })),
     patrimonio: (raw.patrimonio ?? []).map((b) => ({ ...b, valor: n(b.valor), data: b.data ?? null, obs: b.obs ?? null })),
+    comprovantes: (raw.comprovantes ?? []).map((k) => ({ ...k, despesaId: k.despesaId ?? null, tamanho: n(k.tamanho) })),
     orcamento: n(raw.orcamento) || 7000,
   };
 }
@@ -182,4 +184,26 @@ export const db = {
   salvarBem: (b: Omit<Bem, "id" | "criadoEm"> & { id?: string | null }) =>
     mutar("salvar_bem", { ...b, id: b.id ?? null }),
   excluirBem: (id: string) => mutar("excluir_bem", { id }),
+  addComprovante: (k: Omit<Comprovante, "id" | "criadoEm" | "tamanho"> & { arquivo: string }) =>
+    mutar("add_comprovante", { ...k }),
+  excluirComprovante: (id: string) => mutar("excluir_comprovante", { id }),
 };
+
+/** Baixa o arquivo de um comprovante e devolve um Blob, ou null se falhar. */
+export async function baixarComprovante(id: string): Promise<Blob | null> {
+  const { data, error } = await supabase.rpc("ranch_comprovante", { p_senha: senha, p_id: id });
+  const erro = (data as { erro?: unknown } | null)?.erro;
+  if (ehFalha(erro)) {
+    tratarFalha(erro);
+    return null;
+  }
+  if (error || erro || !data) {
+    toast("Não foi possível abrir o comprovante.");
+    return null;
+  }
+  const { mime, base64 } = data as { mime: string; base64: string };
+  const bin = atob(base64.replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}

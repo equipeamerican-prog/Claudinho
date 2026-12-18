@@ -162,3 +162,19 @@ export function calc(mes: string, despesas: Despesa[], pagamentos: Pagamento[]) 
   }
   return { ds, ps, total, fixas, cota, socios, acertos };
 }
+
+/* ───────────── Comprovantes ───────────── */
+export const TIPOS_COMPROVANTE = ["Nota fiscal", "Recibo", "Outro"] as const;
+export type TipoComprovante = (typeof TIPOS_COMPROVANTE)[number];
+
+export interface Comprovante {
+  id: string;
+  descricao: string;
+  tipo: TipoComprovante;
+  data: string; // AAAA-MM-DD
+  mes: string; // AAAA-MM
+  despesaId: string | null;
+  mime: string;
+  tamanho: number;
+  criadoEm: string;
+}
