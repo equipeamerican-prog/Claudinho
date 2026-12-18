@@ -16,13 +16,7 @@ import { AjustesView, DespesasView, InicioView, SociosView } from "./views";
 type Aba = "inicio" | "despesas" | "socios" | "patrimonio" | "ajustes";
 
 const TITULOS: Record<Aba, React.ReactNode> = {
-  inicio: (
-    <>
-      Bom dia,
-      <br />
-      sócios do rancho
-    </>
-  ),
+  inicio: "Ecomm - Ranch",
   despesas: "Despesas",
   socios: "Sócios",
   patrimonio: (
